@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathBlast!</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6351593426325824" crossorigin="anonymous"></script>
+<meta name="referrer" content="no-referrer-when-downgrade" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0c29;
+    --card: #1a1740;
+    --accent1: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --accent4: #4d96ff;
+    --accent5: #c77dff;
+    --white: #ffffff;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(77,150,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(199,125,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 80%, rgba(107,203,119,0.06) 0%, transparent 60%);
+    z-index: 0;
+  }
+  .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .star {
+    position: absolute; width: 3px; height: 3px; background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) var(--delay, 0s) infinite ease-in-out;
+    opacity: 0.4;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.5); }
+  }
+
+  /* SCREENS */
+  .screen {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 420px;
+    padding: 24px 20px;
+    display: none; flex-direction: column; align-items: center;
+    animation: fadeUp 0.4s ease forwards;
+    min-height: 100vh;
+  }
+  .screen { display: none !important; }
+  .screen.active { display: flex !important; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── WALLET BAR ── */
+  .wallet-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px; padding: 10px 16px;
+    margin-bottom: 14px; gap: 8px;
+  }
+  .wallet-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .wallet-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+  .wallet-value { font-family: 'Fredoka One', cursive; font-size: 18px; color: #ffd93d; }
+  .wallet-value.green { color: #6bcb77; }
+  .wallet-value.red   { color: #ff6b6b; }
+  .wallet-divider { width: 1px; height: 36px; background: rgba(255,255,255,0.1); }
+
+  /* COIN FLOAT ANIMATION */
+  .coin-float {
+    position: fixed; z-index: 999; font-size: 22px;
+    font-family: 'Fredoka One', cursive; font-weight: 900;
+    pointer-events: none;
+    animation: floatUp 1.2s ease forwards;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.4); }
+  }
+
+  /* HOME SCREEN */
+  .logo-wrap { text-align: center; margin-bottom: 6px; }
+  .logo-icon {
+    font-size: 64px; line-height: 1;
+    filter: drop-shadow(0 0 20px rgba(255,211,61,0.6));
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .logo-text {
+    font-family: 'Fredoka One', cursive; font-size: 44px;
+    background: linear-gradient(135deg, #ffd93d, #ff6b6b, #c77dff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    letter-spacing: 2px; margin-top: 4px;
+  }
+  .tagline {
+    color: rgba(255,255,255,0.55); font-size: 13px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Fredoka One', cursive; color: var(--white);
+    font-size: 18px; letter-spacing: 1px;
+    margin-bottom: 12px; align-self: flex-start; padding-left: 4px;
+  }
+  .categories { display: flex; flex-direction: column; gap: 11px; width: 100%; }
+  .cat-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 15px 20px; border: none; border-radius: 20px;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: 17px; color: white;
+    position: relative; overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease; text-align: left;
+  }
+  .cat-btn::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.08); opacity: 0; transition: opacity 0.2s; }
+  .cat-btn:hover::before, .cat-btn:active::before { opacity: 1; }
+  .cat-btn:hover { transform: translateY(-3px) scale(1.02); }
+  .cat-btn:active { transform: scale(0.97); }
+  .cat-btn .icon { font-size: 28px; line-height: 1; }
+  .cat-btn .label { flex: 1; }
+  .cat-btn .label span { display: block; font-size: 11px; font-weight: 600; opacity: 0.8; margin-top: 2px; }
+  .cat-btn .arrow { font-size: 20px; opacity: 0.7; }
+  .btn-addition    { background: linear-gradient(135deg,#ff6b6b,#ee5a24); box-shadow: 0 6px 20px rgba(255,107,107,0.4); }
+  .btn-subtraction { background: linear-gradient(135deg,#ffd93d,#f9a825); box-shadow: 0 6px 20px rgba(255,217,61,0.35); color:#1a1200; }
+  .btn-multiply    { background: linear-gradient(135deg,#6bcb77,#2d9e3a); box-shadow: 0 6px 20px rgba(107,203,119,0.4); }
+  .btn-division    { background: linear-gradient(135deg,#4d96ff,#0066cc); box-shadow: 0 6px 20px rgba(77,150,255,0.4); }
+  .btn-mixed       { background: linear-gradient(135deg,#c77dff,#9b51e0); box-shadow: 0 6px 20px rgba(199,125,255,0.4); }
+
+  /* DAILY LIMIT BAR */
+  .daily-bar-wrap {
+    width: 100%; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 12px 16px; margin-bottom: 14px;
+  }
+  .daily-bar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .daily-bar-label { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); letter-spacing: 1px; }
+  .daily-bar-count { font-family: 'Fredoka One', cursive; font-size: 15px; color: #ffd93d; }
+  .daily-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+  .daily-bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg,#6bcb77,#ffd93d); transition: width 0.5s ease; }
+  .daily-bar-fill.danger { background: linear-gradient(90deg,#ff6b6b,#ff9900); }
+
+  /* NAV BUTTONS */
+  .nav-row { display: flex; gap: 10px; width: 100%; margin-top: 12px; }
+  .nav-btn {
+    flex: 1; padding: 12px 8px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; color: white; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.14); }
+  .nav-btn .nav-icon { font-size: 22px; }
+
+  /* QUIZ SCREEN */
+  .quiz-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 14px; }
+  .back-btn {
+    background: rgba(255,255,255,0.1); border: none; border-radius: 12px;
+    padding: 9px 14px; color: white; font-size: 18px; cursor: pointer; transition: background 0.2s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.2); }
+  .quiz-top-right { display: flex; gap: 8px; align-items: center; }
+  .score-badge { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 7px 14px; color: white; font-weight: 800; font-size: 15px; }
+  .money-badge { background: rgba(107,203,119,0.15); border: 1px solid rgba(107,203,119,0.3); border-radius: 12px; padding: 7px 14px; color: #6bcb77; font-weight: 800; font-size: 15px; font-family: 'Fredoka One', cursive; }
+  .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 100px; margin-bottom: 16px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg,#ffd93d,#ff6b6b); transition: width 0.4s ease; }
+  .question-card {
+    background: var(--card); border-radius: 28px; padding: 30px 24px;
+    width: 100%; text-align: center; box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,0.06); margin-bottom: 18px; position: relative; overflow: hidden;
+  }
+  .question-card::before { content: ''; position: absolute; top:-40px; left:-40px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.02); }
+  .q-label { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 10px; }
+  .q-text { font-family: 'Fredoka One', cursive; font-size: 48px; color: white; letter-spacing: 2px; line-height: 1.1; margin-bottom: 6px; }
+  .q-earn-hint { font-size: 12px; color: rgba(107,203,119,0.7); font-weight: 700; }
+  .answer-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 16px; }
+  .answer-btn {
+    background: var(--card); border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 18px; padding: 18px 10px;
+    color: white; font-family: 'Fredoka One', cursive; font-size: 24px;
+    cursor: pointer; transition: all 0.15s ease; position: relative; overflow: hidden;
+  }
+  .answer-btn:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-2px); background: rgba(255,255,255,0.08); }
+  .answer-btn:active { transform: scale(0.96); }
+  .answer-btn.correct { background: linear-gradient(135deg,#6bcb77,#2d9e3a) !important; border-color: #6bcb77 !important; animation: pulse-correct 0.4s ease; }
+  .answer-btn.wrong   { background: linear-gradient(135deg,#ff6b6b,#cc2200) !important; border-color: #ff6b6b !important; animation: shake 0.4s ease; }
+  @keyframes pulse-correct { 0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+  .feedback-msg { font-family: 'Fredoka One', cursive; font-size: 22px; min-height: 32px; text-align: center; color: var(--white); opacity: 0; transition: opacity 0.3s; }
+  .feedback-msg.show { opacity: 1; }
+  .feedback-msg.correct { color: #6bcb77; }
+  .feedback-msg.wrong   { color: #ff6b6b; }
+  .cat-label { font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 20px; }
+
+  /* STREAK BADGE */
+  .streak-badge {
+    background: linear-gradient(135deg,#ff6b6b,#ff9900);
+    border-radius: 12px; padding: 5px 12px;
+    color: white; font-family: 'Fredoka One', cursive; font-size: 14px;
+    display: none; animation: streakPop 0.3s ease;
+  }
+  .streak-badge.show { display: block; }
+  @keyframes streakPop { 0%{transform:scale(0.5)}60%{transform:scale(1.2)}100%{transform:scale(1)} }
+
+  /* AD SCREEN */
+  .ad-screen-inner {
+    background: var(--card); border-radius: 28px; padding: 28px 20px;
+    width: 100%; text-align: center;
+    border: 1px solid rgba(255,255,255,0.08); box-shadow: var(--shadow);
+  }
+  .ad-title { font-family: 'Fredoka One', cursive; font-size: 20px; color: rgba(255,255,255,0.4); letter-spacing: 2px; margin-bottom: 14px; }
+  .native-ad-wrap {
+    border-radius: 16px; margin-bottom: 18px; min-height: 130px; overflow: hidden;
+    position: relative; background: linear-gradient(135deg,#1a1740,#2a2060);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .ad-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; z-index: 0; }
+  .ad-fallback-icon { font-size: 32px; opacity: 0.4; }
+  .ad-fallback-text { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.2); font-weight: 700; }
+  #container-a269c88671ce954ed596343a266751c6 { position: relative; z-index: 1; width: 100%; min-height: 130px; }
+  .countdown-ring-wrap { position: relative; width: 80px; height: 80px; margin: 0 auto 8px; }
+  .countdown-svg { width: 80px; height: 80px; }
+  #ring-circle { transition: stroke-dashoffset 0.9s linear, stroke 0.4s ease; }
+  .countdown-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka One', cursive; font-size: 22px; color: #ffd93d; filter: drop-shadow(0 0 8px rgba(255,217,61,0.5)); }
+  .ad-skip-hint { font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 18px; }
+  .continue-btn {
+    background: linear-gradient(135deg,#6bcb77,#2d9e3a); border: none; border-radius: 18px;
+    padding: 16px 40px; color: white; font-family: 'Fredoka One', cursive; font-size: 20px;
+    cursor: pointer; width: 100%; opacity: 0.4; transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(107,203,119,0.3);
+  }
+  .continue-btn.ready { opacity: 1; animation: glow-green 1.5s ease-in-out infinite; }
+  @keyframes glow-green { 0%,100%{box-shadow:0 6px 20px rgba(107,203,119,0.3)} 50%{box-shadow:0 6px 30px rgba(107,203,119,0.7)} }
+
+  /* RESULT SCREEN */
+  .result-emoji { font-size: 72px; margin-bottom: 10px; animation: pop 0.5s cubic-bezier(0.36,0.07,0.19,0.97) forwards; }
+  @keyframes pop { 0%{transform:scale(0);opacity:0} 60%{transform:scale(1.2);opacity:1} 100%{transform:scale(1)} }
+  .result-title { font-family: 'Fredoka One', cursive; font-size: 34px; color: white; margin-bottom: 6px; }
+  .result-score { font-family: 'Fredoka One', cursive; font-size: 56px; background: linear-gradient(135deg,#ffd93d,#ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 4px; }
+  .result-sub { color: rgba(255,255,255,0.5); font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+  .result-money-card {
+    background: linear-gradient(135deg, rgba(107,203,119,0.15), rgba(77,150,255,0.1));
+    border: 1px solid rgba(107,203,119,0.3); border-radius: 20px;
+    padding: 16px 20px; width: 100%; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .rmc-left { text-align: left; }
+  .rmc-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; }
+  .rmc-earned { font-family: 'Fredoka One', cursive; font-size: 28px; color: #6bcb77; }
+  .rmc-total-label { font-size: 11px; color: rgba(255,255,255,0.3); font-weight: 600; }
+  .rmc-total { font-family: 'Fredoka One', cursive; font-size: 22px; color: #ffd93d; }
+  .play-again-btn { background: linear-gradient(135deg,#c77dff,#9b51e0); border: none; border-radius: 18px; padding: 16px 40px; color: white; font-family: 'Fredoka One', cursive; font-size: 22px; cursor: pointer; width: 100%; box-shadow: 0 6px 20px rgba(199,125,255,0.4); transition: transform 0.15s; margin-bottom: 10px; }
+  .play-again-btn:hover { transform: translateY(-3px); }
+  .home-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 13px 40px; color: rgba(255,255,255,0.7); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; transition: all 0.2s; }
+  .home-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+
+  /* WALLET SCREEN */
+  .wallet-screen-card {
+    background: var(--card); border-radius: 28px; padding: 28px 22px;
+    width: 100%; border: 1px solid rgba(255,255,255,0.08); box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .wallet-screen-title { font-family: 'Fredoka One', cursive; font-size: 26px; color: white; margin-bottom: 4px; }
+  .wallet-big-amount { font-family: 'Fredoka One', cursive; font-size: 64px; background: linear-gradient(135deg,#ffd93d,#ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; margin-bottom: 4px; }
+  .wallet-sub { font-size: 13px; color: rgba(255,255,255,0.4); font-weight: 600; margin-bottom: 20px; }
+  .wallet-progress-wrap { margin-bottom: 8px; }
+  .wallet-progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+  .wallet-progress-bg { width: 100%; height: 12px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+  .wallet-progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg,#6bcb77,#ffd93d); transition: width 0.6s ease; }
+  .wallet-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .wallet-stat { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px; text-align: center; }
+  .wallet-stat-val { font-family: 'Fredoka One', cursive; font-size: 22px; color: white; }
+  .wallet-stat-lbl { font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 700; letter-spacing: 1px; margin-top: 2px; }
+
+  .withdraw-section { width: 100%; }
+  .withdraw-title { font-family: 'Fredoka One', cursive; font-size: 20px; color: white; margin-bottom: 12px; align-self: flex-start; }
+  .withdraw-info-card {
+    background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25);
+    border-radius: 18px; padding: 16px 18px; width: 100%; margin-bottom: 12px;
+  }
+  .withdraw-info-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .withdraw-info-row:last-child { margin-bottom: 0; }
+  .wi-label { font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 700; }
+  .wi-value { font-family: 'Fredoka One', cursive; font-size: 16px; color: white; }
+  .wi-value.green { color: #6bcb77; }
+  .wi-value.red   { color: #ff6b6b; }
+  .withdraw-btn {
+    width: 100%; padding: 18px; border: none; border-radius: 18px;
+    font-family: 'Fredoka One', cursive; font-size: 22px; color: white;
+    cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg,#ffd93d,#ff9900);
+    box-shadow: 0 6px 24px rgba(255,217,61,0.4);
+  }
+  .withdraw-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+  .withdraw-btn:not(:disabled):hover { transform: translateY(-2px); }
+  .withdraw-msg { font-size: 13px; color: rgba(255,255,255,0.4); font-weight: 600; text-align: center; margin-top: 10px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1a1740; border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 14px 24px;
+    font-family: 'Fredoka One', cursive; font-size: 18px; color: white;
+    z-index: 9999; opacity: 0; transition: all 0.3s ease; white-space: nowrap;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* LIMIT SCREEN */
+  .limit-card {
+    background: var(--card); border-radius: 28px; padding: 40px 28px;
+    width: 100%; text-align: center; border: 1px solid rgba(255,107,107,0.2);
+    box-shadow: var(--shadow);
+  }
+  .limit-emoji { font-size: 64px; margin-bottom: 12px; }
+  .limit-title { font-family: 'Fredoka One', cursive; font-size: 32px; color: #ff6b6b; margin-bottom: 8px; }
+  .limit-sub { color: rgba(255,255,255,0.5); font-size: 15px; font-weight: 600; margin-bottom: 24px; line-height: 1.5; }
+  .limit-reset { font-family: 'Fredoka One', cursive; font-size: 20px; color: #ffd93d; margin-bottom: 24px; }
+
+  /* ── LOGIN / REGISTER SCREENS ── */
+  .auth-card {
+    background: var(--card); border-radius: 28px; padding: 32px 24px;
+    width: 100%; border: 1px solid rgba(255,255,255,0.08); box-shadow: var(--shadow);
+  }
+  .auth-logo { font-size: 56px; text-align: center; margin-bottom: 6px; }
+  .auth-title { font-family: 'Fredoka One', cursive; font-size: 30px; color: white; text-align: center; margin-bottom: 4px; }
+  .auth-sub { font-size: 13px; color: rgba(255,255,255,0.4); text-align: center; font-weight: 600; margin-bottom: 26px; }
+  .input-wrap { position: relative; width: 100%; margin-bottom: 14px; }
+  .input-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 6px; display: block; }
+  .auth-input {
+    width: 100%; padding: 15px 18px; background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.1); border-radius: 14px;
+    color: white; font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 700;
+    outline: none; transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .auth-input:focus { border-color: rgba(199,125,255,0.6); background: rgba(255,255,255,0.09); }
+  .auth-input::placeholder { color: rgba(255,255,255,0.2); font-weight: 600; }
+  .auth-input.phone { letter-spacing: 2px; font-size: 20px; }
+  .phone-prefix {
+    position: absolute; left: 16px; bottom: 15px;
+    font-size: 17px; font-weight: 700; color: rgba(255,255,255,0.5);
+    pointer-events: none;
+  }
+  .auth-input.with-prefix { padding-left: 46px; }
+  .show-pw-btn {
+    position: absolute; right: 14px; bottom: 13px;
+    background: none; border: none; color: rgba(255,255,255,0.4);
+    font-size: 20px; cursor: pointer; padding: 0;
+  }
+  .auth-btn {
+    width: 100%; padding: 17px; border: none; border-radius: 16px;
+    font-family: 'Fredoka One', cursive; font-size: 22px; color: white;
+    cursor: pointer; margin-top: 6px; transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .auth-btn:hover { transform: translateY(-2px); }
+  .auth-btn.primary { background: linear-gradient(135deg,#c77dff,#9b51e0); box-shadow: 0 6px 20px rgba(199,125,255,0.4); }
+  .auth-btn.secondary { background: linear-gradient(135deg,#4d96ff,#0066cc); box-shadow: 0 6px 20px rgba(77,150,255,0.3); margin-top: 10px; }
+  .auth-btn.danger { background: linear-gradient(135deg,#ff6b6b,#cc2200); box-shadow: 0 6px 20px rgba(255,107,107,0.3); }
+  .auth-switch { text-align: center; margin-top: 18px; font-size: 14px; color: rgba(255,255,255,0.4); font-weight: 600; }
+  .auth-switch a { color: #c77dff; cursor: pointer; font-weight: 700; text-decoration: none; }
+  .auth-error { background: rgba(255,107,107,0.12); border: 1px solid rgba(255,107,107,0.3); border-radius: 12px; padding: 10px 14px; color: #ff6b6b; font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 14px; display: none; }
+  .auth-error.show { display: block; }
+  .strength-bar { height: 4px; border-radius: 100px; margin-top: 6px; transition: all 0.3s; background: rgba(255,255,255,0.1); }
+  .strength-bar.weak   { background: #ff6b6b; width: 33%; }
+  .strength-bar.medium { background: #ffd93d; width: 66%; }
+  .strength-bar.strong { background: #6bcb77; width: 100%; }
+  .strength-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: rgba(255,255,255,0.3); margin-top: 3px; }
+  /* User info chip on home */
+  .user-chip {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(199,125,255,0.12); border: 1px solid rgba(199,125,255,0.25);
+    border-radius: 16px; padding: 10px 16px; width: 100%; margin-bottom: 12px;
+  }
+  .user-chip-avatar { font-size: 28px; }
+  .user-chip-info { flex: 1; }
+  .user-chip-name { font-family: 'Fredoka One', cursive; font-size: 16px; color: white; }
+  .user-chip-num  { font-size: 12px; color: rgba(255,255,255,0.4); font-weight: 700; letter-spacing: 1px; margin-top: 1px; }
+  .logout-btn {
+    background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.25);
+    border-radius: 10px; padding: 7px 12px; color: #ff6b6b;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .logout-btn:hover { background: rgba(255,107,107,0.3); }
+
+  /* ── OPEN APP AD OVERLAY ── */
+  #open-ad-overlay {
+    position: fixed; inset: 0; z-index: 99999;
+    background: #0f0c29;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0;
+  }
+  .open-ad-inner {
+    width: 100%; max-width: 420px; padding: 24px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  .open-ad-brand { font-family: 'Fredoka One', cursive; font-size: 36px; color: white; }
+  .open-ad-sub   { font-size: 13px; color: rgba(255,255,255,0.4); font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+  .open-ad-box {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; min-height: 260px; overflow: hidden; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .open-ad-placeholder { text-align: center; }
+  .open-ad-placeholder .icon { font-size: 48px; opacity: 0.3; }
+  .open-ad-placeholder p { font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,0.2); margin-top: 8px; text-transform: uppercase; }
+  .open-ad-skip-bar {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 18px;
+  }
+  .open-ad-timer { font-family: 'Fredoka One', cursive; font-size: 20px; color: #ffd93d; }
+  .open-ad-skip-btn {
+    background: linear-gradient(135deg,#6bcb77,#2d9e3a); border: none; border-radius: 10px;
+    padding: 10px 22px; color: white; font-family: 'Fredoka One', cursive; font-size: 16px;
+    cursor: pointer; opacity: 0.35; transition: all 0.3s;
+  }
+  .open-ad-skip-btn.ready { opacity: 1; animation: glow-green 1.5s infinite; }
+  .open-ad-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.2); }
+
+  /* ── BANNER ADS ── */
+  .banner-ad-wrap {
+    width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px; overflow: hidden; min-height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; margin: 10px 0;
+  }
+  .banner-ad-label {
+    position: absolute; top: 4px; right: 8px; font-size: 9px;
+    color: rgba(255,255,255,0.2); letter-spacing: 1px; text-transform: uppercase;
+  }
+  .banner-placeholder { text-align: center; padding: 10px; }
+  .banner-placeholder span { font-size: 11px; color: rgba(255,255,255,0.15); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* ── ADMIN PANEL ── */
+  .admin-screen { background: linear-gradient(180deg, #0d0b22 0%, #1a0a2e 100%); }
+  .admin-header {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px;
+  }
+  .admin-badge {
+    background: linear-gradient(135deg,#ff6b6b,#ff9900);
+    border-radius: 8px; padding: 4px 10px; font-size: 10px;
+    font-weight: 700; color: white; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .admin-title { font-family: 'Fredoka One', cursive; font-size: 24px; color: white; flex: 1; }
+  .admin-card {
+    width: 100%; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 20px; margin-bottom: 14px;
+  }
+  .admin-card-title {
+    font-family: 'Fredoka One', cursive; font-size: 17px; color: white;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .admin-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .admin-stat {
+    background: rgba(255,255,255,0.05); border-radius: 14px;
+    padding: 14px 12px; text-align: center;
+  }
+  .admin-stat-val { font-family: 'Fredoka One', cursive; font-size: 26px; color: #ffd93d; }
+  .admin-stat-lbl { font-size: 10px; color: rgba(255,255,255,0.4); font-weight: 700; letter-spacing: 1px; margin-top: 2px; text-transform: uppercase; }
+  .admin-user-item {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .admin-user-top { display: flex; justify-content: space-between; align-items: center; }
+  .admin-user-name { font-family: 'Fredoka One', cursive; font-size: 17px; color: white; }
+  .admin-user-bal { font-family: 'Fredoka One', cursive; font-size: 18px; color: #ffd93d; }
+  .admin-user-meta { font-size: 12px; color: rgba(255,255,255,0.35); font-weight: 600; }
+  .admin-user-stats { display: flex; gap: 12px; margin-top: 4px; }
+  .admin-user-stat { font-size: 12px; font-weight: 700; }
+  .admin-action-btn {
+    border: none; border-radius: 12px; padding: 11px 16px;
+    font-family: 'Fredoka One', cursive; font-size: 15px; color: white;
+    cursor: pointer; transition: all 0.2s; flex: 1;
+  }
+  .admin-action-btn:hover { transform: translateY(-2px); }
+  .admin-action-row { display: flex; gap: 8px; margin-top: 10px; width: 100%; }
+  .btn-reset  { background: linear-gradient(135deg,#ff6b6b,#cc2200); }
+  .btn-ban    { background: linear-gradient(135deg,#ffd93d,#f9a825); color: #1a1200; }
+  .btn-addbal { background: linear-gradient(135deg,#6bcb77,#2d9e3a); }
+  .btn-msg    { background: linear-gradient(135deg,#4d96ff,#0066cc); }
+  .admin-search {
+    width: 100%; padding: 13px 18px; background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.1); border-radius: 14px;
+    color: white; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700;
+    outline: none; margin-bottom: 12px;
+  }
+  .admin-search:focus { border-color: rgba(255,107,107,0.5); }
+  .admin-search::placeholder { color: rgba(255,255,255,0.2); }
+  .admin-tab-row { display: flex; gap: 8px; width: 100%; margin-bottom: 14px; overflow-x: auto; }
+  .admin-tab {
+    flex-shrink: 0; padding: 9px 16px; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.5); font-family: 'Fredoka One', cursive;
+    font-size: 14px; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .admin-tab.active { background: linear-gradient(135deg,#ff6b6b,#ff9900); color: white; border-color: transparent; }
+  .admin-section { display: none; width: 100%; }
+  .admin-section.active { display: block; }
+  .admin-announce-input {
+    width: 100%; padding: 13px 18px; background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.1); border-radius: 14px;
+    color: white; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+    outline: none; resize: vertical; min-height: 80px; margin-bottom: 10px;
+  }
+  .admin-announce-input:focus { border-color: rgba(77,150,255,0.5); }
+  .admin-announce-input::placeholder { color: rgba(255,255,255,0.2); }
+  .admin-log-item {
+    background: rgba(255,255,255,0.03); border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 8px; font-size: 13px;
+    color: rgba(255,255,255,0.6); font-weight: 600;
+  }
+  .admin-log-time { font-size: 10px; color: rgba(255,255,255,0.25); margin-top: 2px; }
+  .admin-withdraw-item {
+    background: rgba(255,217,61,0.07); border: 1px solid rgba(255,217,61,0.2);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+  }
+  .admin-withdraw-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .admin-withdraw-name { font-family: 'Fredoka One', cursive; font-size: 16px; color: white; }
+  .admin-withdraw-amount { font-family: 'Fredoka One', cursive; font-size: 18px; color: #ffd93d; }
+  .admin-withdraw-meta { font-size: 12px; color: rgba(255,255,255,0.35); font-weight: 600; }
+  .admin-approve-btn {
+    margin-top: 8px; width: 100%; border: none; border-radius: 10px;
+    padding: 10px; font-family: 'Fredoka One', cursive; font-size: 15px;
+    background: linear-gradient(135deg,#6bcb77,#2d9e3a); color: white; cursor: pointer;
+  }
+  .admin-input-modal {
+    position: fixed; inset: 0; z-index: 99998;
+    background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .admin-modal-card {
+    background: #1a1740; border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px; padding: 28px 24px; width: 100%; max-width: 380px;
+  }
+  .admin-modal-title { font-family: 'Fredoka One', cursive; font-size: 22px; color: white; margin-bottom: 14px; }
+  .admin-modal-input {
+    width: 100%; padding: 13px 18px; background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15); border-radius: 14px;
+    color: white; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 700;
+    outline: none; margin-bottom: 14px;
+  }
+  .admin-modal-input:focus { border-color: rgba(107,203,119,0.6); }
+  .admin-modal-row { display: flex; gap: 10px; }
+  .admin-modal-btn {
+    flex: 1; padding: 13px; border: none; border-radius: 14px;
+    font-family: 'Fredoka One', cursive; font-size: 17px; color: white; cursor: pointer;
+  }
+  .admin-modal-btn.confirm { background: linear-gradient(135deg,#6bcb77,#2d9e3a); }
+  .admin-modal-btn.cancel  { background: rgba(255,255,255,0.1); }
+  .admin-notice-banner {
+    width: 100%; background: linear-gradient(135deg, rgba(77,150,255,0.15), rgba(199,125,255,0.1));
+    border: 1px solid rgba(77,150,255,0.3); border-radius: 16px;
+    padding: 14px 18px; margin-bottom: 14px; display: none;
+  }
+  .admin-notice-banner.show { display: block; }
+  .admin-notice-text { font-size: 14px; color: rgba(255,255,255,0.8); font-weight: 700; }
+  .admin-notice-close { float: right; background: none; border: none; color: rgba(255,255,255,0.4); font-size: 18px; cursor: pointer; }
+  /* Scrollable admin user list */
+  #admin-users-list { max-height: 500px; overflow-y: auto; }
+  #admin-users-list::-webkit-scrollbar { width: 4px; }
+  #admin-users-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ OPEN APP AD OVERLAY ══════════ -->
+<div id="open-ad-overlay">
+  <div class="open-ad-inner">
+    <div style="text-align:center;">
+      <div style="font-size:52px;filter:drop-shadow(0 0 20px rgba(255,211,61,0.5));">🚀</div>
+      <div class="open-ad-brand">MathBlast!</div>
+      <div class="open-ad-sub">Earn While You Learn</div>
+    </div>
+    <div class="open-ad-box">
+      <div class="open-ad-placeholder">
+        <div class="icon">📢</div>
+        <p>Advertisement</p>
+      </div>
+      <ins class="adsbygoogle"
+        style="display:block;width:100%;min-height:250px;position:absolute;inset:0;z-index:1;"
+        data-ad-client="ca-pub-6351593426325824"
+        data-ad-slot="5273509608"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </div>
+    <div class="open-ad-skip-bar">
+      <div>
+        <div class="open-ad-label">⏳ Please wait</div>
+        <div class="open-ad-timer" id="open-ad-countdown">5</div>
+      </div>
+      <button class="open-ad-skip-btn" id="open-ad-skip" onclick="closeOpenAd()" disabled>Skip ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN MODAL ══════════ -->
+<div class="admin-input-modal" id="admin-modal" style="display:none;">
+  <div class="admin-modal-card">
+    <div class="admin-modal-title" id="admin-modal-title">Add Balance</div>
+    <input class="admin-modal-input" id="admin-modal-input" type="text" placeholder="Enter amount...">
+    <div class="admin-modal-row">
+      <button class="admin-modal-btn confirm" onclick="adminModalConfirm()">✅ Confirm</button>
+      <button class="admin-modal-btn cancel"  onclick="adminModalClose()">✖ Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="stars" id="stars"></div>
+
+<!-- ══════════ LOGIN SCREEN ══════════ -->
+<div class="screen" id="login-screen" style="justify-content:center;min-height:100vh;">
+  <div class="auth-card">
+    <div class="auth-logo">🚀</div>
+    <div class="auth-title">MathBlast!</div>
+    <div class="auth-sub">Login to your account</div>
+    <div class="auth-error" id="login-error"></div>
+    <div class="input-wrap">
+      <label class="input-label">📱 Mobile Number</label>
+      <span class="phone-prefix">+91</span>
+      <input class="auth-input phone with-prefix" id="login-phone" type="tel" maxlength="10" placeholder="9876543210" oninput="this.value=this.value.replace(/\D/g,'')">
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">🔒 Password</label>
+      <input class="auth-input" id="login-pw" type="password" placeholder="Enter your password">
+      <button class="show-pw-btn" onclick="togglePw('login-pw',this)">👁️</button>
+    </div>
+    <button class="auth-btn primary" onclick="doLogin()">🔐 Login</button>
+    <div class="auth-switch">Don't have account? <a onclick="showScreen('register-screen')">Register here</a></div>
+  </div>
+</div>
+
+<!-- ══════════ REGISTER SCREEN ══════════ -->
+<div class="screen" id="register-screen" style="justify-content:center;min-height:100vh;">
+  <div class="auth-card">
+    <div class="auth-logo">✨</div>
+    <div class="auth-title">Create Account</div>
+    <div class="auth-sub">Register & start earning!</div>
+    <div class="auth-error" id="reg-error"></div>
+    <div class="input-wrap">
+      <label class="input-label">👤 Full Name</label>
+      <input class="auth-input" id="reg-name" type="text" placeholder="Your name">
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">📱 Mobile Number</label>
+      <span class="phone-prefix">+91</span>
+      <input class="auth-input phone with-prefix" id="reg-phone" type="tel" maxlength="10" placeholder="9876543210" oninput="this.value=this.value.replace(/\D/g,'')">
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">🔒 Create Password</label>
+      <input class="auth-input" id="reg-pw" type="password" placeholder="Min 6 characters" oninput="checkStrength(this.value)">
+      <button class="show-pw-btn" onclick="togglePw('reg-pw',this)">👁️</button>
+      <div class="strength-bar" id="strength-bar"></div>
+      <div class="strength-label" id="strength-label"></div>
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">🔒 Confirm Password</label>
+      <input class="auth-input" id="reg-pw2" type="password" placeholder="Repeat password">
+      <button class="show-pw-btn" onclick="togglePw('reg-pw2',this)">👁️</button>
+    </div>
+    <button class="auth-btn primary" onclick="doRegister()">🎉 Create Account</button>
+    <div class="auth-switch">Already have account? <a onclick="showScreen('login-screen')">Login here</a></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════ HOME SCREEN ══════════ -->
+<div class="screen" id="home-screen">
+
+  <div class="logo-wrap">
+    <div class="logo-icon">🚀</div>
+    <div class="logo-text">MathBlast!</div>
+    <div class="tagline">Earn While You Learn</div>
+  </div>
+
+  <!-- User Chip -->
+  <div class="user-chip" id="user-chip">
+    <div class="user-chip-avatar">👤</div>
+    <div class="user-chip-info">
+      <div class="user-chip-name" id="chip-name">User</div>
+      <div class="user-chip-num"  id="chip-num">+91 XXXXXXXXXX</div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Logout</button>
+  </div>
+  <!-- Wallet Bar -->
+  <div class="wallet-bar">
+    <div class="wallet-item">
+      <span class="wallet-label">💰 Balance</span>
+      <span class="wallet-value" id="home-balance">₹0.00</span>
+    </div>
+    <div class="wallet-divider"></div>
+    <div class="wallet-item">
+      <span class="wallet-label">🔥 Streak</span>
+      <span class="wallet-value" id="home-streak">0</span>
+    </div>
+    <div class="wallet-divider"></div>
+    <div class="wallet-item">
+      <span class="wallet-label">📅 Today</span>
+      <span class="wallet-value" id="home-today">0/100</span>
+    </div>
+  </div>
+
+  <!-- Daily Limit Bar -->
+  <div class="daily-bar-wrap">
+    <div class="daily-bar-top">
+      <span class="daily-bar-label">📊 Daily Questions</span>
+      <span class="daily-bar-count" id="daily-bar-count">0 / 100</span>
+    </div>
+    <div class="daily-bar-bg">
+      <div class="daily-bar-fill" id="daily-bar-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Choose a Category</div>
+  <div class="categories">
+    <button class="cat-btn btn-addition" onclick="startQuiz('addition')">
+      <span class="icon">➕</span>
+      <span class="label">Addition<span>+₹0.01 per correct answer</span></span>
+      <span class="arrow">›</span>
+    </button>
+    <button class="cat-btn btn-subtraction" onclick="startQuiz('subtraction')">
+      <span class="icon">➖</span>
+      <span class="label">Subtraction<span>+₹0.01 per correct answer</span></span>
+      <span class="arrow">›</span>
+    </button>
+    <button class="cat-btn btn-multiply" onclick="startQuiz('multiply')">
+      <span class="icon">✖️</span>
+      <span class="label">Multiplication<span>+₹0.01 per correct answer</span></span>
+      <span class="arrow">›</span>
+    </button>
+    <button class="cat-btn btn-division" onclick="startQuiz('division')">
+      <span class="icon">➗</span>
+      <span class="label">Division<span>+₹0.01 per correct answer</span></span>
+      <span class="arrow">›</span>
+    </button>
+    <button class="cat-btn btn-mixed" onclick="startQuiz('mixed')">
+      <span class="icon">🌀</span>
+      <span class="label">Mixed Challenge<span>Bonus streak multiplier!</span></span>
+      <span class="arrow">›</span>
+    </button>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" onclick="showScreen('wallet-screen'); renderWallet()">
+      <span class="nav-icon">💳</span>Wallet
+    </button>
+    <button class="nav-btn" onclick="showScreen('leaderboard-screen'); renderLeaderboard()">
+      <span class="nav-icon">🏆</span>Ranks
+    </button>
+    <button class="nav-btn" onclick="showScreen('howto-screen')">
+      <span class="nav-icon">❓</span>How to Earn
+    </button>
+  </div>
+
+  <!-- Admin shortcut (only visible to admin) -->
+  <div id="admin-home-btn" style="display:none;width:100%;margin-top:10px;">
+    <button onclick="showScreen('admin-screen');renderAdminPanel()" style="width:100%;padding:13px;border:none;border-radius:16px;background:linear-gradient(135deg,#ff6b6b,#ff9900);color:white;font-family:'Fredoka One',cursive;font-size:18px;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,107,0.4);">
+      🛡️ Admin Panel
+    </button>
+  </div>
+
+  <!-- Home Banner Ad -->
+  <div class="banner-ad-wrap" style="margin-top:14px;">
+    <div class="banner-ad-label">Ad</div>
+    <div class="banner-placeholder"><span>Advertisement</span></div>
+    <ins class="adsbygoogle"
+      style="display:block;width:100%;min-height:60px;position:absolute;inset:0;"
+      data-ad-client="ca-pub-6351593426325824"
+      data-ad-slot="5273509608"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+  </div>
+
+</div><!-- end home-screen -->
+
+<!-- ══════════ ADMIN PANEL SCREEN ══════════ -->
+<div class="screen admin-screen" id="admin-screen">
+  <div class="admin-header">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div class="admin-title">🛡️ Admin Panel</div>
+    <div class="admin-badge">ADMIN</div>
+  </div>
+
+  <!-- Admin Announcement Banner -->
+  <div class="admin-notice-banner" id="admin-notice-banner">
+    <button class="admin-notice-close" onclick="document.getElementById('admin-notice-banner').classList.remove('show')">✕</button>
+    <div class="admin-notice-text" id="admin-notice-text"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="admin-tab-row">
+    <button class="admin-tab active" onclick="switchAdminTab('overview')">📊 Overview</button>
+    <button class="admin-tab" onclick="switchAdminTab('users')">👥 Users</button>
+    <button class="admin-tab" onclick="switchAdminTab('withdrawals')">💸 Withdrawals</button>
+    <button class="admin-tab" onclick="switchAdminTab('announce')">📢 Announce</button>
+    <button class="admin-tab" onclick="switchAdminTab('logs')">📋 Logs</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="admin-section active" id="admin-tab-overview">
+    <div class="admin-card">
+      <div class="admin-card-title">📊 App Statistics</div>
+      <div class="admin-stat-grid">
+        <div class="admin-stat">
+          <div class="admin-stat-val" id="adm-total-users">0</div>
+          <div class="admin-stat-lbl">Total Users</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-val" id="adm-total-balance">₹0</div>
+          <div class="admin-stat-lbl">Total Balance</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-val" id="adm-active-today">0</div>
+          <div class="admin-stat-lbl">Active Today</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-val" id="adm-pending-withdraw">0</div>
+          <div class="admin-stat-lbl">Pending Withdrawals</div>
+        </div>
+      </div>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-title">💰 Financial Overview</div>
+      <div class="admin-stat-grid">
+        <div class="admin-stat">
+          <div class="admin-stat-val" id="adm-total-correct">0</div>
+          <div class="admin-stat-lbl">Total Correct</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-val" id="adm-total-wrong">0</div>
+          <div class="admin-stat-lbl">Total Wrong</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-val" id="adm-withdrawn">₹0</div>
+          <div class="admin-stat-lbl">Total Withdrawn</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-val" id="adm-eligible">0</div>
+          <div class="admin-stat-lbl">Eligible Now</div>
+        </div>
+      </div>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-title">🏆 Top Earner</div>
+      <div id="adm-top-user" style="color:rgba(255,255,255,0.6);font-size:14px;">Loading...</div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div class="admin-section" id="admin-tab-users">
+    <input class="admin-search" id="admin-search" type="text" placeholder="🔍 Search by name or phone..." oninput="renderAdminUsers()">
+    <div id="admin-users-list"></div>
+  </div>
+
+  <!-- WITHDRAWALS -->
+  <div class="admin-section" id="admin-tab-withdrawals">
+    <div id="admin-withdraw-list"></div>
+  </div>
+
+  <!-- ANNOUNCE -->
+  <div class="admin-section" id="admin-tab-announce">
+    <div class="admin-card">
+      <div class="admin-card-title">📢 Send Announcement</div>
+      <textarea class="admin-announce-input" id="admin-announce-txt" placeholder="Type a message to show all users on the home screen..."></textarea>
+      <button onclick="sendAnnouncement()" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#4d96ff,#0066cc);color:white;font-family:'Fredoka One',cursive;font-size:18px;cursor:pointer;">
+        📢 Broadcast Message
+      </button>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-title">⚙️ App Controls</div>
+      <div class="admin-action-row">
+        <button class="admin-action-btn btn-reset" onclick="adminResetDailyAll()" style="font-size:13px;">🔄 Reset All Daily Limits</button>
+        <button class="admin-action-btn btn-addbal" onclick="adminGlobalBonus()" style="font-size:13px;">🎁 Give Global Bonus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGS -->
+  <div class="admin-section" id="admin-tab-logs">
+    <div class="admin-card">
+      <div class="admin-card-title">📋 Admin Action Log</div>
+      <div id="admin-log-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ QUIZ SCREEN ══════════ -->
+<div class="screen" id="quiz-screen">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div class="quiz-top-right">
+      <div class="streak-badge" id="streak-badge">🔥 x1</div>
+      <div class="money-badge">₹<span id="quiz-money">0.00</span></div>
+      <div class="score-badge">⭐ <span id="score">0</span></div>
+    </div>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="cat-label" id="quiz-cat-label"></div>
+  <div class="question-card">
+    <div class="q-label">Question <span id="q-num">1</span> of 5</div>
+    <div class="q-text" id="q-text">?</div>
+    <div class="q-earn-hint" id="q-earn-hint">✅ Correct = +₹0.01 &nbsp;|&nbsp; ❌ Wrong = -₹0.005</div>
+  </div>
+  <div class="answer-options" id="answer-options"></div>
+  <div class="feedback-msg" id="feedback"></div>
+</div>
+
+<!-- ══════════ AD SCREEN ══════════ -->
+<div class="screen" id="ad-screen">
+  <div class="ad-screen-inner">
+    <div class="ad-title">⚡ Advertisement</div>
+    <div class="native-ad-wrap">
+      <div class="ad-fallback">
+        <div class="ad-fallback-icon">📢</div>
+        <div class="ad-fallback-text">Advertisement</div>
+      </div>
+      <!-- Google AdSense Ad Unit -->
+      <ins class="adsbygoogle"
+           id="adsense-unit"
+           style="display:block;width:100%;min-height:100px;"
+           data-ad-client="ca-pub-6351593426325824"
+           data-ad-slot="5273509608"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+    <div class="countdown-ring-wrap">
+      <svg class="countdown-svg" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+        <circle id="ring-circle" cx="40" cy="40" r="34" fill="none"
+          stroke="#ffd93d" stroke-width="6" stroke-linecap="round"
+          stroke-dasharray="213.6" stroke-dashoffset="0" transform="rotate(-90 40 40)"/>
+      </svg>
+      <div class="countdown-num" id="ad-countdown">30</div>
+    </div>
+    <div class="ad-skip-hint" id="ad-hint">Please wait <span id="skip-s">30</span>s...</div>
+    <button class="continue-btn" id="continue-btn" onclick="goHome()" disabled>🏠 Back to Home</button>
+  </div>
+</div>
+
+<!-- ══════════ RESULT SCREEN ══════════ -->
+<div class="screen" id="result-screen">
+  <div class="result-emoji" id="result-emoji">🏆</div>
+  <div class="result-title" id="result-title">Amazing!</div>
+  <div class="result-score" id="result-score">5/5</div>
+  <div class="result-sub" id="result-sub">Perfect score!</div>
+  <div class="result-money-card">
+    <div class="rmc-left">
+      <div class="rmc-label">This Round Earned</div>
+      <div class="rmc-earned" id="result-earned">+₹0.00</div>
+    </div>
+    <div>
+      <div class="rmc-total-label">Total Balance</div>
+      <div class="rmc-total" id="result-total">₹0.00</div>
+    </div>
+  </div>
+  <button class="play-again-btn" onclick="playAgain()">🔄 Play Again</button>
+  <button class="home-btn" onclick="goHome()">🏠 Back to Home</button>
+  <!-- Result Banner Ad -->
+  <div class="banner-ad-wrap" style="margin-top:14px;">
+    <div class="banner-ad-label">Ad</div>
+    <div class="banner-placeholder"><span>Advertisement</span></div>
+    <ins class="adsbygoogle"
+      style="display:block;width:100%;min-height:60px;position:absolute;inset:0;"
+      data-ad-client="ca-pub-6351593426325824"
+      data-ad-slot="5273509608"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+  </div>
+</div>
+
+<!-- ══════════ WALLET SCREEN ══════════ -->
+<div class="screen" id="wallet-screen">
+  <div style="display:flex;align-items:center;gap:12px;width:100%;margin-bottom:18px;">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div style="font-family:'Fredoka One',cursive;font-size:22px;color:white;">💳 My Wallet</div>
+  </div>
+
+  <div class="wallet-screen-card">
+    <div class="wallet-screen-title">Total Balance</div>
+    <div class="wallet-big-amount" id="w-balance">₹0.00</div>
+    <div class="wallet-sub">Withdraw on last day of month when ≥ ₹50</div>
+
+    <div class="wallet-progress-wrap">
+      <div class="wallet-progress-top">
+        <span>Progress to ₹50</span>
+        <span id="w-progress-pct">0%</span>
+      </div>
+      <div class="wallet-progress-bg">
+        <div class="wallet-progress-fill" id="w-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="wallet-stats">
+      <div class="wallet-stat">
+        <div class="wallet-stat-val" id="w-total-correct">0</div>
+        <div class="wallet-stat-lbl">✅ CORRECT</div>
+      </div>
+      <div class="wallet-stat">
+        <div class="wallet-stat-val" id="w-total-wrong">0</div>
+        <div class="wallet-stat-lbl">❌ WRONG</div>
+      </div>
+      <div class="wallet-stat">
+        <div class="wallet-stat-val" id="w-today-q">0</div>
+        <div class="wallet-stat-lbl">📅 TODAY</div>
+      </div>
+      <div class="wallet-stat">
+        <div class="wallet-stat-val" id="w-best-streak">0</div>
+        <div class="wallet-stat-lbl">🔥 BEST STREAK</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="withdraw-section">
+    <div class="withdraw-title">💸 Withdraw</div>
+    <div class="withdraw-info-card">
+      <div class="withdraw-info-row">
+        <span class="wi-label">Minimum Withdraw</span>
+        <span class="wi-value green">₹50.00</span>
+      </div>
+      <div class="withdraw-info-row">
+        <span class="wi-label">Withdraw Window</span>
+        <span class="wi-value">Last day of month</span>
+      </div>
+      <div class="withdraw-info-row">
+        <span class="wi-label">Your Balance</span>
+        <span class="wi-value" id="w-bal-check">₹0.00</span>
+      </div>
+      <div class="withdraw-info-row">
+        <span class="wi-label">Status</span>
+        <span class="wi-value" id="w-status">Not eligible</span>
+      </div>
+    </div>
+    <button class="withdraw-btn" id="withdraw-btn" onclick="doWithdraw()" disabled>
+      💸 Request Withdraw
+    </button>
+    <div class="withdraw-msg" id="withdraw-msg">Keep playing to reach ₹50!</div>
+  </div>
+</div>
+
+<!-- ══════════ LEADERBOARD SCREEN ══════════ -->
+<div class="screen" id="leaderboard-screen">
+  <div style="display:flex;align-items:center;gap:12px;width:100%;margin-bottom:18px;">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div style="font-family:'Fredoka One',cursive;font-size:22px;color:white;">🏆 Leaderboard</div>
+  </div>
+  <div id="leaderboard-list" style="width:100%;display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+
+<!-- ══════════ HOW TO EARN ══════════ -->
+<div class="screen" id="howto-screen">
+  <div style="display:flex;align-items:center;gap:12px;width:100%;margin-bottom:18px;">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div style="font-family:'Fredoka One',cursive;font-size:22px;color:white;">❓ How to Earn</div>
+  </div>
+  <div style="background:var(--card);border-radius:24px;padding:24px;width:100%;border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:16px;">
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <span style="font-size:32px;">✅</span>
+      <div><div style="font-family:'Fredoka One',cursive;font-size:18px;color:#6bcb77;">Correct Answer</div><div style="color:rgba(255,255,255,0.6);font-size:14px;margin-top:2px;">Earn <b style="color:#ffd93d">+₹0.01</b> for every right answer</div></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <span style="font-size:32px;">❌</span>
+      <div><div style="font-family:'Fredoka One',cursive;font-size:18px;color:#ff6b6b;">Wrong Answer</div><div style="color:rgba(255,255,255,0.6);font-size:14px;margin-top:2px;">Lose <b style="color:#ff6b6b">-₹0.005</b> for every wrong answer</div></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <span style="font-size:32px;">🔥</span>
+      <div><div style="font-family:'Fredoka One',cursive;font-size:18px;color:#ff9900;">Streak Bonus</div><div style="color:rgba(255,255,255,0.6);font-size:14px;margin-top:2px;">3 correct in a row = <b style="color:#ffd93d">×1.5 bonus!</b></div></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <span style="font-size:32px;">📊</span>
+      <div><div style="font-family:'Fredoka One',cursive;font-size:18px;color:#4d96ff;">Daily Limit</div><div style="color:rgba(255,255,255,0.6);font-size:14px;margin-top:2px;">Max <b style="color:#ffd93d">100 questions</b> per day. Resets at midnight.</div></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <span style="font-size:32px;">💸</span>
+      <div><div style="font-family:'Fredoka One',cursive;font-size:18px;color:#ffd93d;">Withdraw</div><div style="color:rgba(255,255,255,0.6);font-size:14px;margin-top:2px;">Minimum <b style="color:#6bcb77">₹50</b>. Withdraw only on the <b style="color:#ffd93d">last day of the month.</b></div></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:14px;">
+      <span style="font-size:32px;">🏆</span>
+      <div><div style="font-family:'Fredoka One',cursive;font-size:18px;color:#c77dff;">Max Daily Earn</div><div style="color:rgba(255,255,255,0.6);font-size:14px;margin-top:2px;">100 correct × ₹0.01 = <b style="color:#ffd93d">₹1.00/day</b></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ LIMIT SCREEN ══════════ -->
+<div class="screen" id="limit-screen">
+  <div class="limit-card">
+    <div class="limit-emoji">😴</div>
+    <div class="limit-title">Daily Limit Reached!</div>
+    <div class="limit-sub">You've solved 100 questions today.<br>Come back tomorrow to earn more! 💪</div>
+    <div class="limit-reset" id="limit-reset-time">Resets at midnight</div>
+    <button class="play-again-btn" onclick="goHome()" style="margin-top:0;">🏠 Back to Home</button>
+  </div>
+</div>
+
+<script>
+// ── STAR BACKGROUND ──
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top  = Math.random() * 100 + '%';
+  s.style.setProperty('--d',     (2 + Math.random() * 4) + 's');
+  s.style.setProperty('--delay', (Math.random() * 4) + 's');
+  s.style.width = s.style.height = (1 + Math.random() * 3) + 'px';
+  starsEl.appendChild(s);
+}
+
+// ── STORAGE HELPERS ──
+function loadData() {
+  const today = new Date().toDateString();
+  const def = { balance: 0, totalCorrect: 0, totalWrong: 0, streak: 0, bestStreak: 0, todayDate: today, todayCount: 0, withdrawHistory: [] };
+  try {
+    const d = JSON.parse(localStorage.getItem('mathblast_v2') || 'null');
+    if (!d) return def;
+    // Reset daily count if new day
+    if (d.todayDate !== today) { d.todayDate = today; d.todayCount = 0; }
+    return { ...def, ...d };
+  } catch(e) { return def; }
+}
+function saveData(d) {
+  try { localStorage.setItem('mathblast_v2', JSON.stringify(d)); } catch(e) {}
+}
+
+let userData = loadData();
+
+// ── CONSTANTS ──
+const EARN_CORRECT  = 0.01;
+const LOSE_WRONG    = 0.005;
+const DAILY_LIMIT   = 100;
+const WITHDRAW_MIN  = 50;
+const QUESTIONS_PER_ROUND = 5;
+const STREAK_BONUS_AT = 3;
+
+// ── GAME STATE ──
+let currentCategory = '';
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let answering = false;
+let adTimer;
+let roundEarned = 0;
+let currentStreak = 0;
+let sessionStreak = 0;
+
+// ── SCREEN ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const el = document.getElementById(id);
+  el.style.display = 'flex';
+  void el.offsetWidth;
+  el.classList.add('active');
+  el.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+// ── TOAST ──
+function showToast(msg, duration = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ── COIN FLOAT ──
+function spawnCoin(text, color) {
+  const el = document.createElement('div');
+  el.className = 'coin-float';
+  el.textContent = text;
+  el.style.color = color;
+  el.style.left = (40 + Math.random() * 20) + '%';
+  el.style.top  = '40%';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+// ── HOME UI ──
+function updateHomeUI() {
+  userData = loadData();
+  document.getElementById('home-balance').textContent = '₹' + userData.balance.toFixed(2);
+  document.getElementById('home-streak').textContent  = userData.bestStreak;
+  document.getElementById('home-today').textContent   = userData.todayCount + '/100';
+  const pct = Math.min(100, (userData.todayCount / DAILY_LIMIT) * 100);
+  const fill = document.getElementById('daily-bar-fill');
+  fill.style.width = pct + '%';
+  fill.className = 'daily-bar-fill' + (pct >= 80 ? ' danger' : '');
+  document.getElementById('daily-bar-count').textContent = userData.todayCount + ' / ' + DAILY_LIMIT;
+}
+
+// ── QUESTION GEN ──
+function generateQuestion(type) {
+  let a, b, answer, text;
+  const t = type === 'mixed'
+    ? ['addition','subtraction','multiply','division'][Math.floor(Math.random()*4)]
+    : type;
+  if (t === 'addition') {
+    a = Math.floor(Math.random()*50)+1; b = Math.floor(Math.random()*50)+1;
+    answer = a+b; text = `${a} + ${b} = ?`;
+  } else if (t === 'subtraction') {
+    a = Math.floor(Math.random()*50)+10; b = Math.floor(Math.random()*a);
+    answer = a-b; text = `${a} − ${b} = ?`;
+  } else if (t === 'multiply') {
+    a = Math.floor(Math.random()*12)+1; b = Math.floor(Math.random()*12)+1;
+    answer = a*b; text = `${a} × ${b} = ?`;
+  } else {
+    b = Math.floor(Math.random()*11)+2; answer = Math.floor(Math.random()*10)+1;
+    a = b*answer; text = `${a} ÷ ${b} = ?`;
+  }
+  const wrongs = new Set();
+  while (wrongs.size < 3) {
+    const off = Math.floor(Math.random()*10)-5;
+    const w = answer + (off===0?1:off);
+    if (w !== answer && w >= 0) wrongs.add(w);
+  }
+  return { text, answer, options: [...wrongs, answer].sort(() => Math.random()-0.5) };
+}
+
+// ── START QUIZ ──
+const catLabels = { addition:'➕ Addition', subtraction:'➖ Subtraction', multiply:'✖️ Multiplication', division:'➗ Division', mixed:'🌀 Mixed Challenge' };
+
+function startQuiz(category) {
+  userData = loadData();
+  // Check daily limit
+  if (userData.todayCount >= DAILY_LIMIT) {
+    showScreen('limit-screen');
+    const now = new Date();
+    const midnight = new Date(now); midnight.setHours(24,0,0,0);
+    const diff = Math.round((midnight - now) / 1000 / 60);
+    document.getElementById('limit-reset-time').textContent = `Resets in ${Math.floor(diff/60)}h ${diff%60}m`;
+    return;
+  }
+  currentCategory = category;
+  score = 0; currentQ = 0; roundEarned = 0; sessionStreak = 0;
+  questions = Array.from({length: QUESTIONS_PER_ROUND}, () => generateQuestion(category));
+  document.getElementById('quiz-cat-label').textContent = catLabels[category];
+  document.getElementById('quiz-money').textContent = '0.00';
+  document.getElementById('score').textContent = '0';
+  document.getElementById('streak-badge').className = 'streak-badge';
+  showScreen('quiz-screen');
+  loadQuestion();
+}
+
+// ── LOAD QUESTION ──
+function loadQuestion() {
+  if (currentQ >= QUESTIONS_PER_ROUND) { showAd(); return; }
+  answering = false;
+  const q = questions[currentQ];
+  document.getElementById('q-num').textContent = currentQ + 1;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('score').textContent = score;
+  document.getElementById('progress-fill').style.width = (currentQ / QUESTIONS_PER_ROUND * 100) + '%';
+  // Update earn hint with streak info
+  const mult = sessionStreak >= STREAK_BONUS_AT ? '×1.5 🔥' : '';
+  document.getElementById('q-earn-hint').textContent = `✅ +₹0.01${mult}  |  ❌ -₹0.005`;
+  const feedback = document.getElementById('feedback');
+  feedback.textContent = ''; feedback.className = 'feedback-msg';
+  const opts = document.getElementById('answer-options');
+  opts.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(btn, opt, q.answer);
+    opts.appendChild(btn);
+  });
+}
+
+// ── SELECT ANSWER ──
+function selectAnswer(btn, chosen, correct) {
+  if (answering) return;
+  answering = true;
+  userData = loadData();
+
+  const feedback  = document.getElementById('feedback');
+  const allBtns   = document.querySelectorAll('.answer-btn');
+  const streakBadge = document.getElementById('streak-badge');
+
+  // Check daily limit mid-quiz
+  if (userData.todayCount >= DAILY_LIMIT) {
+    showToast('🚫 Daily limit reached! Come back tomorrow.');
+    showAd(); return;
+  }
+
+  userData.todayCount++;
+
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    score++;
+    sessionStreak++;
+    userData.streak = (userData.streak || 0) + 1;
+    userData.bestStreak = Math.max(userData.bestStreak || 0, userData.streak);
+
+    let earn = EARN_CORRECT;
+    // Streak bonus
+    if (sessionStreak >= STREAK_BONUS_AT) {
+      earn = EARN_CORRECT * 1.5;
+      streakBadge.textContent = `🔥 ×1.5`;
+      streakBadge.className = 'streak-badge show';
+    } else {
+      streakBadge.className = 'streak-badge';
+    }
+
+    userData.balance = Math.max(0, (userData.balance || 0) + earn);
+    userData.totalCorrect = (userData.totalCorrect || 0) + 1;
+    roundEarned += earn;
+    spawnCoin('+₹' + earn.toFixed(2), '#6bcb77');
+
+    const msgs = ['🎉 Correct!', '🔥 Nailed it!', '⚡ Brilliant!', '💯 Perfect!', '🌟 Awesome!'];
+    feedback.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+    feedback.className = 'feedback-msg correct show';
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if (+b.textContent === correct) b.classList.add('correct'); });
+    sessionStreak = 0;
+    userData.streak = 0;
+    streakBadge.className = 'streak-badge';
+
+    const lose = LOSE_WRONG;
+    userData.balance = Math.max(0, (userData.balance || 0) - lose);
+    userData.totalWrong = (userData.totalWrong || 0) + 1;
+    roundEarned -= lose;
+    spawnCoin('-₹' + lose.toFixed(2), '#ff6b6b');
+
+    feedback.textContent = `😬 Answer was ${correct}`;
+    feedback.className = 'feedback-msg wrong show';
+  }
+
+  saveData(userData);
+  document.getElementById('score').textContent = score;
+  document.getElementById('quiz-money').textContent = Math.max(0, roundEarned).toFixed(2);
+  currentQ++;
+  setTimeout(loadQuestion, 1200);
+}
+
+// ── AD SCREEN ──
+function showAd() {
+  showScreen('ad-screen');
+
+  // ── AdSense: push ad AFTER screen is visible ──
+  try {
+    // Remove old ad unit and recreate fresh to avoid "already filled" error
+    const wrap = document.querySelector('.native-ad-wrap');
+    const oldIns = document.getElementById('adsense-unit');
+    if (oldIns) oldIns.remove();
+    const ins = document.createElement('ins');
+    ins.id = 'adsense-unit';
+    ins.className = 'adsbygoogle';
+    ins.style.cssText = 'display:block;width:100%;min-height:100px;';
+    ins.setAttribute('data-ad-client', 'ca-pub-6351593426325824');
+    ins.setAttribute('data-ad-slot', '5273509608');
+    ins.setAttribute('data-ad-format', 'auto');
+    ins.setAttribute('data-full-width-responsive', 'true');
+    wrap.appendChild(ins);
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  } catch(e) { console.log('AdSense load error:', e); }
+
+  const TOTAL = 30;
+  let count = TOTAL;
+  const countEl = document.getElementById('ad-countdown');
+  const skipEl  = document.getElementById('skip-s');
+  const hintEl  = document.getElementById('ad-hint');
+  const btn     = document.getElementById('continue-btn');
+  const ring    = document.getElementById('ring-circle');
+  const circ    = 213.6;
+
+  btn.disabled = true; btn.classList.remove('ready');
+  countEl.textContent = count; skipEl.textContent = count;
+  ring.style.strokeDashoffset = '0'; ring.style.stroke = '#ffd93d';
+
+  clearInterval(adTimer);
+  adTimer = setInterval(() => {
+    count--;
+    countEl.textContent = count; skipEl.textContent = count;
+    ring.style.strokeDashoffset = circ * (1 - count / TOTAL);
+    if (count <= 0) {
+      clearInterval(adTimer);
+      btn.disabled = false; btn.classList.add('ready');
+      countEl.textContent = '✓';
+      hintEl.innerHTML = '✅ Ad finished! You can go back now.';
+      ring.style.stroke = '#6bcb77';
+      showResult();
+    }
+  }, 1000);
+}
+
+// ── RESULT ──
+function showResult() {
+  userData = loadData();
+  showScreen('result-screen');
+  const pct = score / QUESTIONS_PER_ROUND;
+  let emoji, title, sub;
+  if (pct === 1)       { emoji='🏆'; title='Perfect!';       sub='Flawless! Math genius! 🧠'; }
+  else if (pct >= 0.8) { emoji='🌟'; title='Excellent!';     sub='Almost perfect — amazing!'; }
+  else if (pct >= 0.6) { emoji='👍'; title='Good Job!';      sub='Solid effort! Keep going!'; }
+  else if (pct >= 0.4) { emoji='💪'; title='Keep Going!';    sub='You can do better — try again!'; }
+  else                  { emoji='📚'; title='Keep Practicing!'; sub='Practice makes perfect!'; }
+
+  document.getElementById('result-emoji').textContent  = emoji;
+  document.getElementById('result-title').textContent  = title;
+  document.getElementById('result-score').textContent  = score + '/' + QUESTIONS_PER_ROUND;
+  document.getElementById('result-sub').textContent    = sub;
+  document.getElementById('result-earned').textContent = (roundEarned >= 0 ? '+' : '') + '₹' + roundEarned.toFixed(2);
+  document.getElementById('result-earned').style.color = roundEarned >= 0 ? '#6bcb77' : '#ff6b6b';
+  document.getElementById('result-total').textContent  = '₹' + userData.balance.toFixed(2);
+}
+
+// ── WALLET ──
+function renderWallet() {
+  userData = loadData();
+  const b = userData.balance || 0;
+  const pct = Math.min(100, (b / WITHDRAW_MIN) * 100);
+  document.getElementById('w-balance').textContent       = '₹' + b.toFixed(2);
+  document.getElementById('w-progress-fill').style.width = pct + '%';
+  document.getElementById('w-progress-pct').textContent  = Math.floor(pct) + '%';
+  document.getElementById('w-total-correct').textContent = userData.totalCorrect || 0;
+  document.getElementById('w-total-wrong').textContent   = userData.totalWrong   || 0;
+  document.getElementById('w-today-q').textContent       = userData.todayCount   || 0;
+  document.getElementById('w-best-streak').textContent   = userData.bestStreak   || 0;
+  document.getElementById('w-bal-check').textContent     = '₹' + b.toFixed(2);
+
+  const today       = new Date();
+  const lastDay     = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+  const isLastDay   = today.getDate() === lastDay;
+  const eligible    = b >= WITHDRAW_MIN && isLastDay;
+  const wBtn        = document.getElementById('withdraw-btn');
+  const wStatus     = document.getElementById('w-status');
+  const wMsg        = document.getElementById('withdraw-msg');
+
+  wBtn.disabled = !eligible;
+  if (eligible) {
+    wStatus.textContent = '✅ Eligible!'; wStatus.style.color = '#6bcb77';
+    wMsg.textContent = '🎉 You can withdraw today!';
+  } else if (b < WITHDRAW_MIN) {
+    const need = (WITHDRAW_MIN - b).toFixed(2);
+    wStatus.textContent = '❌ Need ₹' + need + ' more'; wStatus.style.color = '#ff6b6b';
+    wMsg.textContent = `Earn ₹${need} more to unlock withdraw.`;
+  } else {
+    wStatus.textContent = '⏳ Wait for last day'; wStatus.style.color = '#ffd93d';
+    wMsg.textContent = `Withdraw opens on ${lastDay}${getOrdinal(lastDay)} of this month.`;
+  }
+}
+
+function getOrdinal(n) { return n>3&&n<21?'th':['th','st','nd','rd'][n%10]||'th'; }
+
+function doWithdraw() {
+  userData = loadData();
+  const b = userData.balance || 0;
+  const today = new Date();
+  const lastDay = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+  if (today.getDate() !== lastDay || b < WITHDRAW_MIN) { showToast('❌ Not eligible!'); return; }
+  userData.withdrawHistory = userData.withdrawHistory || [];
+  userData.withdrawHistory.push({ amount: b, date: today.toDateString() });
+  userData.balance = 0;
+  saveData(userData);
+  showToast('🎉 Withdraw of ₹' + b.toFixed(2) + ' requested!', 3500);
+  renderWallet();
+}
+
+// ── LEADERBOARD (mock with local data) ──
+function renderLeaderboard() {
+  userData = loadData();
+  const list = document.getElementById('leaderboard-list');
+  const you = userData.balance || 0;
+  const entries = [
+    { name: '👑 Ravi Kumar',    bal: 87.50, correct: 875 },
+    { name: '🥈 Priya Shah',    bal: 74.20, correct: 742 },
+    { name: '🥉 Amit Patel',    bal: 61.00, correct: 610 },
+    { name: '4️⃣  Sneha Rao',   bal: 55.30, correct: 553 },
+    { name: '5️⃣  Karan Mehta', bal: 48.90, correct: 489 },
+    { name: '⭐ You',           bal: you,   correct: userData.totalCorrect || 0 },
+  ].sort((a,b) => b.bal - a.bal);
+
+  list.innerHTML = entries.map((e, i) => `
+    <div style="background:${e.name.includes('You') ? 'rgba(255,217,61,0.1)' : 'var(--card)'};border:1px solid ${e.name.includes('You') ? 'rgba(255,217,61,0.3)' : 'rgba(255,255,255,0.07)'};border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;">
+      <div style="font-family:'Fredoka One',cursive;font-size:22px;color:rgba(255,255,255,0.4);min-width:28px;">${i+1}</div>
+      <div style="flex:1;">
+        <div style="font-family:'Fredoka One',cursive;font-size:18px;color:white;">${e.name}</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.4);font-weight:700;">${e.correct} correct answers</div>
+      </div>
+      <div style="font-family:'Fredoka One',cursive;font-size:20px;color:#ffd93d;">₹${e.bal.toFixed(2)}</div>
+    </div>`).join('');
+}
+
+// ── HELPERS ──
+function playAgain() { startQuiz(currentCategory); }
+function goHome()    { clearInterval(adTimer); updateHomeUI(); showScreen('home-screen'); }
+
+
+// ══════════ AUTH SYSTEM ══════════
+
+function getAllUsers() {
+  try { return JSON.parse(localStorage.getItem('mb_users') || '{}'); } catch(e) { return {}; }
+}
+function saveAllUsers(u) { localStorage.setItem('mb_users', JSON.stringify(u)); }
+function getCurrentUser() {
+  try { return JSON.parse(localStorage.getItem('mb_current') || 'null'); } catch(e) { return null; }
+}
+function setCurrentUser(u) { localStorage.setItem('mb_current', JSON.stringify(u)); }
+
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁️'; }
+}
+
+function checkStrength(pw) {
+  const bar = document.getElementById('strength-bar');
+  const lbl = document.getElementById('strength-label');
+  if (!pw) { bar.className = 'strength-bar'; lbl.textContent = ''; return; }
+  if (pw.length < 4) { bar.className = 'strength-bar weak'; lbl.textContent = '🔴 Weak'; }
+  else if (pw.length < 7) { bar.className = 'strength-bar medium'; lbl.textContent = '🟡 Medium'; }
+  else { bar.className = 'strength-bar strong'; lbl.textContent = '🟢 Strong'; }
+}
+
+function showAuthError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = '⚠️ ' + msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function doRegister() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const pw    = document.getElementById('reg-pw').value;
+  const pw2   = document.getElementById('reg-pw2').value;
+
+  if (!name)               return showAuthError('reg-error', 'Name enter કરો!');
+  if (phone.length !== 10) return showAuthError('reg-error', '10 digit mobile number enter કરો!');
+  if (pw.length < 6)       return showAuthError('reg-error', 'Password ઓછામાં ઓછો 6 characters નો હોવો જોઈએ!');
+  if (pw !== pw2)          return showAuthError('reg-error', 'Passwords match નથી થઈ રહ્યા!');
+
+  const users = getAllUsers();
+  if (users[phone])        return showAuthError('reg-error', 'આ number પહેલેથી register છે!');
+
+  // Save user
+  users[phone] = { name, phone, pw, joinDate: new Date().toDateString() };
+  saveAllUsers(users);
+
+  // Create data for this user
+  localStorage.setItem('mathblast_v2_' + phone, JSON.stringify({
+    balance: 0, totalCorrect: 0, totalWrong: 0,
+    streak: 0, bestStreak: 0,
+    todayDate: new Date().toDateString(), todayCount: 0,
+    withdrawHistory: []
+  }));
+
+  setCurrentUser({ name, phone });
+  showToast('🎉 Account બની ગયું! Welcome, ' + name + '!', 3000);
+  enterApp(name, phone);
+}
+
+function doLogin() {
+  const phone = document.getElementById('login-phone').value.trim();
+  const pw    = document.getElementById('login-pw').value;
+
+  if (phone.length !== 10) return showAuthError('login-error', '10 digit mobile number enter કરો!');
+  if (!pw)                 return showAuthError('login-error', 'Password enter કરો!');
+
+  const users = getAllUsers();
+  if (!users[phone])       return showAuthError('login-error', 'આ number register નથી! Register કરો.');
+  if (users[phone].pw !== pw) return showAuthError('login-error', 'Password ખોટો છે!');
+
+  setCurrentUser({ name: users[phone].name, phone });
+  showToast('✅ Welcome back, ' + users[phone].name + '!', 2500);
+  enterApp(users[phone].name, phone);
+}
+
+function enterApp(name, phone) {
+  // Switch userData to this user's data
+  const key = 'mathblast_v2_' + phone;
+  if (!localStorage.getItem(key)) {
+    localStorage.setItem(key, JSON.stringify({
+      balance: 0, totalCorrect: 0, totalWrong: 0,
+      streak: 0, bestStreak: 0,
+      todayDate: new Date().toDateString(), todayCount: 0,
+      withdrawHistory: []
+    }));
+  }
+  // Override load/save to use user-specific key
+  window._userKey = key;
+  userData = loadData();
+  updateHomeUI();
+  updateUserChip(name, phone);
+  showScreen('home-screen');
+  // Clear inputs
+  ['login-phone','login-pw','reg-name','reg-phone','reg-pw','reg-pw2'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+}
+
+function updateUserChip(name, phone) {
+  document.getElementById('chip-name').textContent = name;
+  document.getElementById('chip-num').textContent  = '+91 ' + phone.slice(0,5) + 'XXXXX';
+}
+
+function doLogout() {
+  if (!confirm('Logout કરવા માગો છો?')) return;
+  setCurrentUser(null);
+  window._userKey = null;
+  showToast('👋 Logged out!');
+  showScreen('login-screen');
+}
+
+// ── OVERRIDE loadData / saveData to be user-specific ──
+const _origLoad = loadData;
+const _origSave = saveData;
+
+function loadData() {
+  const key = window._userKey || 'mathblast_v2';
+  const today = new Date().toDateString();
+  const def = { balance:0, totalCorrect:0, totalWrong:0, streak:0, bestStreak:0, todayDate:today, todayCount:0, withdrawHistory:[] };
+  try {
+    const d = JSON.parse(localStorage.getItem(key) || 'null');
+    if (!d) return def;
+    if (d.todayDate !== today) { d.todayDate = today; d.todayCount = 0; }
+    return { ...def, ...d };
+  } catch(e) { return def; }
+}
+function saveData(d) {
+  const key = window._userKey || 'mathblast_v2';
+  try { localStorage.setItem(key, JSON.stringify(d)); } catch(e) {}
+}
+
+// ── ADMIN CREDENTIALS ──
+const ADMIN_PHONE = '1504201003';
+const ADMIN_PW    = '1504GOPALAHIR01@#';
+
+// ── OPEN APP AD ──
+function initOpenAd() {
+  try {
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  } catch(e) {}
+  let t = 5;
+  const el  = document.getElementById('open-ad-countdown');
+  const btn = document.getElementById('open-ad-skip');
+  el.textContent = t;
+  const iv = setInterval(() => {
+    t--;
+    el.textContent = t;
+    if (t <= 0) {
+      clearInterval(iv);
+      el.textContent = '✓';
+      btn.classList.add('ready');
+      btn.disabled = false;
+    }
+  }, 1000);
+}
+
+function closeOpenAd() {
+  const overlay = document.getElementById('open-ad-overlay');
+  overlay.style.opacity = '0';
+  overlay.style.transition = 'opacity 0.4s';
+  setTimeout(() => overlay.style.display = 'none', 400);
+}
+
+// ── AUTO LOGIN if session exists ──
+window.addEventListener('DOMContentLoaded', function() {
+  // Start open-app ad
+  initOpenAd();
+
+  const cur = getCurrentUser();
+  if (cur && cur.phone) {
+    window._userKey = 'mathblast_v2_' + cur.phone;
+    userData = loadData();
+    updateHomeUI();
+    updateUserChip(cur.name, cur.phone);
+    // Show admin button if admin
+    if (cur.phone === ADMIN_PHONE) {
+      document.getElementById('admin-home-btn').style.display = 'block';
+    }
+    showScreen('home-screen');
+  } else {
+    showScreen('login-screen');
+  }
+});
+
+// ── OVERRIDE enterApp to handle admin ──
+const _origEnterApp = enterApp;
+function enterApp(name, phone) {
+  _origEnterApp(name, phone);
+  if (phone === ADMIN_PHONE) {
+    document.getElementById('admin-home-btn').style.display = 'block';
+  } else {
+    document.getElementById('admin-home-btn').style.display = 'none';
+  }
+}
+
+// ── OVERRIDE doLogin to handle admin special credentials ──
+function doLogin() {
+  const phone = document.getElementById('login-phone').value.trim();
+  const pw    = document.getElementById('login-pw').value;
+
+  if (!pw) return showAuthError('login-error', 'Password enter કરો!');
+
+  // Admin login (phone can be shorter)
+  if (phone === ADMIN_PHONE && pw === ADMIN_PW) {
+    const users = getAllUsers();
+    if (!users[ADMIN_PHONE]) {
+      users[ADMIN_PHONE] = { name: 'Admin', phone: ADMIN_PHONE, pw: ADMIN_PW, joinDate: new Date().toDateString(), isAdmin: true };
+      saveAllUsers(users);
+      localStorage.setItem('mathblast_v2_' + ADMIN_PHONE, JSON.stringify({
+        balance:0, totalCorrect:0, totalWrong:0, streak:0, bestStreak:0,
+        todayDate: new Date().toDateString(), todayCount:0, withdrawHistory:[]
+      }));
+    }
+    setCurrentUser({ name: 'Admin', phone: ADMIN_PHONE });
+    showToast('🛡️ Admin logged in!', 2500);
+    enterApp('Admin', ADMIN_PHONE);
+    return;
+  }
+
+  if (phone.length !== 10) return showAuthError('login-error', '10 digit mobile number enter કરો!');
+
+  const users = getAllUsers();
+  if (!users[phone])          return showAuthError('login-error', 'આ number register નથી! Register કરો.');
+  if (users[phone].pw !== pw) return showAuthError('login-error', 'Password ખોટો છે!');
+
+  setCurrentUser({ name: users[phone].name, phone });
+  showToast('✅ Welcome back, ' + users[phone].name + '!', 2500);
+  enterApp(users[phone].name, phone);
+}
+
+// ══════════ ADMIN PANEL FUNCTIONS ══════════
+
+let adminModalTarget = null;
+let adminModalMode   = null;
+
+function isAdmin() {
+  const cur = getCurrentUser();
+  return cur && cur.phone === ADMIN_PHONE;
+}
+
+function adminLog(msg) {
+  const logs = JSON.parse(localStorage.getItem('mb_admin_logs') || '[]');
+  logs.unshift({ msg, time: new Date().toLocaleString() });
+  if (logs.length > 100) logs.length = 100;
+  localStorage.setItem('mb_admin_logs', JSON.stringify(logs));
+}
+
+function switchAdminTab(tab) {
+  document.querySelectorAll('.admin-tab').forEach((t,i) => t.classList.remove('active'));
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  const tabs = ['overview','users','withdrawals','announce','logs'];
+  const idx = tabs.indexOf(tab);
+  if (idx >= 0) document.querySelectorAll('.admin-tab')[idx].classList.add('active');
+  document.getElementById('admin-tab-' + tab).classList.add('active');
+  if (tab === 'users')       renderAdminUsers();
+  if (tab === 'withdrawals') renderAdminWithdrawals();
+  if (tab === 'logs')        renderAdminLogs();
+}
+
+function renderAdminPanel() {
+  if (!isAdmin()) { goHome(); return; }
+  const users = getAllUsers();
+  const today = new Date().toDateString();
+  let totalBalance = 0, activeToday = 0, totalCorrect = 0, totalWrong = 0,
+      totalWithdrawn = 0, pendingWithdraw = 0, eligible = 0;
+  let topUser = null, topBal = -1;
+
+  Object.keys(users).forEach(phone => {
+    if (phone === ADMIN_PHONE) return;
+    const key = 'mathblast_v2_' + phone;
+    const d = JSON.parse(localStorage.getItem(key) || '{}');
+    const bal = d.balance || 0;
+    totalBalance += bal;
+    if (d.todayDate === today && (d.todayCount || 0) > 0) activeToday++;
+    totalCorrect += d.totalCorrect || 0;
+    totalWrong   += d.totalWrong || 0;
+    (d.withdrawHistory || []).forEach(w => totalWithdrawn += w.amount || 0);
+    if (bal >= 50) { eligible++; pendingWithdraw++; }
+    if (bal > topBal) { topBal = bal; topUser = { name: users[phone].name, phone, bal }; }
+  });
+
+  const userCount = Object.keys(users).filter(p => p !== ADMIN_PHONE).length;
+  document.getElementById('adm-total-users').textContent    = userCount;
+  document.getElementById('adm-total-balance').textContent  = '₹' + totalBalance.toFixed(2);
+  document.getElementById('adm-active-today').textContent   = activeToday;
+  document.getElementById('adm-pending-withdraw').textContent = pendingWithdraw;
+  document.getElementById('adm-total-correct').textContent  = totalCorrect;
+  document.getElementById('adm-total-wrong').textContent    = totalWrong;
+  document.getElementById('adm-withdrawn').textContent      = '₹' + totalWithdrawn.toFixed(2);
+  document.getElementById('adm-eligible').textContent       = eligible;
+  document.getElementById('adm-top-user').innerHTML = topUser
+    ? `<div style="font-family:'Fredoka One',cursive;font-size:20px;color:white;">${topUser.name}</div>
+       <div style="font-size:13px;color:rgba(255,255,255,0.4);">+91 ${topUser.phone.slice(0,5)}XXXXX</div>
+       <div style="font-family:'Fredoka One',cursive;font-size:26px;color:#ffd93d;margin-top:6px;">₹${topUser.bal.toFixed(2)}</div>`
+    : '<div style="color:rgba(255,255,255,0.3);font-size:14px;">No users yet</div>';
+
+  renderAdminUsers();
+}
+
+function renderAdminUsers() {
+  const search = (document.getElementById('admin-search')?.value || '').toLowerCase();
+  const users  = getAllUsers();
+  const list   = document.getElementById('admin-users-list');
+  const today  = new Date().toDateString();
+  let html = '';
+
+  Object.keys(users).forEach(phone => {
+    if (phone === ADMIN_PHONE) return;
+    const u = users[phone];
+    if (search && !u.name.toLowerCase().includes(search) && !phone.includes(search)) return;
+    const key = 'mathblast_v2_' + phone;
+    const d = JSON.parse(localStorage.getItem(key) || '{}');
+    const bal = (d.balance || 0).toFixed(2);
+    const isActive = d.todayDate === today && (d.todayCount || 0) > 0;
+    const banned = u.banned ? '🚫 ' : '';
+    html += `
+    <div class="admin-user-item">
+      <div class="admin-user-top">
+        <div class="admin-user-name">${banned}${u.name}</div>
+        <div class="admin-user-bal">₹${bal}</div>
+      </div>
+      <div class="admin-user-meta">📱 +91 ${phone} &nbsp;|&nbsp; 📅 Joined: ${u.joinDate || 'N/A'} &nbsp;${isActive ? '🟢 Active Today' : ''}</div>
+      <div class="admin-user-stats">
+        <span class="admin-user-stat" style="color:#6bcb77;">✅ ${d.totalCorrect||0}</span>
+        <span class="admin-user-stat" style="color:#ff6b6b;">❌ ${d.totalWrong||0}</span>
+        <span class="admin-user-stat" style="color:#ffd93d;">🔥 Best: ${d.bestStreak||0}</span>
+        <span class="admin-user-stat" style="color:#4d96ff;">📅 Today: ${d.todayCount||0}</span>
+      </div>
+      <div class="admin-action-row">
+        <button class="admin-action-btn btn-addbal" onclick="adminOpenAddBal('${phone}')">+₹ Balance</button>
+        <button class="admin-action-btn btn-reset"  onclick="adminResetUser('${phone}')">🗑️ Reset</button>
+        <button class="admin-action-btn btn-ban"    onclick="adminToggleBan('${phone}')">${u.banned?'✅ Unban':'🚫 Ban'}</button>
+        <button class="admin-action-btn btn-msg"    onclick="adminOpenMsg('${phone}')">💬 Msg</button>
+      </div>
+    </div>`;
+  });
+  list.innerHTML = html || '<div style="color:rgba(255,255,255,0.3);text-align:center;padding:30px;">No users found</div>';
+}
+
+function renderAdminWithdrawals() {
+  const users = getAllUsers();
+  const list  = document.getElementById('admin-withdraw-list');
+  let html = '';
+  Object.keys(users).forEach(phone => {
+    if (phone === ADMIN_PHONE) return;
+    const u   = users[phone];
+    const key = 'mathblast_v2_' + phone;
+    const d   = JSON.parse(localStorage.getItem(key) || '{}');
+    (d.withdrawHistory || []).forEach((w, i) => {
+      html += `
+      <div class="admin-withdraw-item">
+        <div class="admin-withdraw-top">
+          <div class="admin-withdraw-name">${u.name}</div>
+          <div class="admin-withdraw-amount">₹${(w.amount||0).toFixed(2)}</div>
+        </div>
+        <div class="admin-withdraw-meta">📱 ${phone} &nbsp;|&nbsp; 📅 ${w.date} &nbsp;|&nbsp; Status: ${w.approved ? '✅ Approved' : '⏳ Pending'}</div>
+        ${!w.approved ? `<button class="admin-approve-btn" onclick="adminApproveWithdraw('${phone}',${i})">✅ Mark Approved</button>` : ''}
+      </div>`;
+    });
+  });
+  list.innerHTML = html || '<div style="color:rgba(255,255,255,0.3);text-align:center;padding:30px;">No withdrawal requests</div>';
+}
+
+function renderAdminLogs() {
+  const logs = JSON.parse(localStorage.getItem('mb_admin_logs') || '[]');
+  const list = document.getElementById('admin-log-list');
+  list.innerHTML = logs.length
+    ? logs.map(l => `<div class="admin-log-item">${l.msg}<div class="admin-log-time">${l.time}</div></div>`).join('')
+    : '<div style="color:rgba(255,255,255,0.3);font-size:13px;">No actions logged yet.</div>';
+}
+
+// Admin actions
+function adminOpenAddBal(phone) {
+  adminModalTarget = phone;
+  adminModalMode   = 'addbal';
+  document.getElementById('admin-modal-title').textContent = '💰 Add Balance';
+  document.getElementById('admin-modal-input').value = '';
+  document.getElementById('admin-modal-input').placeholder = 'Enter amount (e.g. 5.00)';
+  document.getElementById('admin-modal').style.display = 'flex';
+}
+
+function adminOpenMsg(phone) {
+  adminModalTarget = phone;
+  adminModalMode   = 'msg';
+  document.getElementById('admin-modal-title').textContent = '💬 Send Message to User';
+  document.getElementById('admin-modal-input').value = '';
+  document.getElementById('admin-modal-input').placeholder = 'Enter your message...';
+  document.getElementById('admin-modal').style.display = 'flex';
+}
+
+function adminModalClose() {
+  document.getElementById('admin-modal').style.display = 'none';
+  adminModalTarget = null; adminModalMode = null;
+}
+
+function adminModalConfirm() {
+  const val = document.getElementById('admin-modal-input').value.trim();
+  if (!val) { showToast('⚠️ Please enter a value!'); return; }
+
+  if (adminModalMode === 'addbal') {
+    const amt = parseFloat(val);
+    if (isNaN(amt) || amt <= 0) { showToast('⚠️ Invalid amount!'); return; }
+    const key = 'mathblast_v2_' + adminModalTarget;
+    const d   = JSON.parse(localStorage.getItem(key) || '{}');
+    d.balance = (d.balance || 0) + amt;
+    localStorage.setItem(key, JSON.stringify(d));
+    const users = getAllUsers();
+    adminLog(`Added ₹${amt.toFixed(2)} to ${users[adminModalTarget]?.name} (${adminModalTarget})`);
+    showToast('✅ ₹' + amt.toFixed(2) + ' added!');
+    renderAdminPanel();
+
+  } else if (adminModalMode === 'msg') {
+    const msgs = JSON.parse(localStorage.getItem('mb_user_msgs_' + adminModalTarget) || '[]');
+    msgs.push({ text: val, time: new Date().toLocaleString(), from: 'Admin' });
+    localStorage.setItem('mb_user_msgs_' + adminModalTarget, JSON.stringify(msgs));
+    const users = getAllUsers();
+    adminLog(`Sent message to ${users[adminModalTarget]?.name}: "${val}"`);
+    showToast('✅ Message sent!');
+  }
+  adminModalClose();
+}
+
+function adminResetUser(phone) {
+  if (!confirm('Reset all data for this user? This cannot be undone.')) return;
+  const users = getAllUsers();
+  localStorage.setItem('mathblast_v2_' + phone, JSON.stringify({
+    balance:0, totalCorrect:0, totalWrong:0, streak:0, bestStreak:0,
+    todayDate: new Date().toDateString(), todayCount:0, withdrawHistory:[]
+  }));
+  adminLog(`Reset all data for ${users[phone]?.name} (${phone})`);
+  showToast('🗑️ User data reset!');
+  renderAdminPanel();
+}
+
+function adminToggleBan(phone) {
+  const users = getAllUsers();
+  users[phone].banned = !users[phone].banned;
+  saveAllUsers(users);
+  const action = users[phone].banned ? 'Banned' : 'Unbanned';
+  adminLog(`${action} user ${users[phone].name} (${phone})`);
+  showToast(action === 'Banned' ? '🚫 User banned!' : '✅ User unbanned!');
+  renderAdminUsers();
+}
+
+function adminApproveWithdraw(phone, idx) {
+  const key = 'mathblast_v2_' + phone;
+  const d   = JSON.parse(localStorage.getItem(key) || '{}');
+  if (d.withdrawHistory && d.withdrawHistory[idx]) {
+    d.withdrawHistory[idx].approved = true;
+    localStorage.setItem(key, JSON.stringify(d));
+    const users = getAllUsers();
+    adminLog(`Approved withdrawal ₹${d.withdrawHistory[idx].amount.toFixed(2)} for ${users[phone]?.name}`);
+    showToast('✅ Withdrawal approved!');
+    renderAdminWithdrawals();
+  }
+}
+
+function sendAnnouncement() {
+  const txt = document.getElementById('admin-announce-txt').value.trim();
+  if (!txt) { showToast('⚠️ Enter a message first!'); return; }
+  localStorage.setItem('mb_announcement', JSON.stringify({ text: txt, time: new Date().toLocaleString() }));
+  adminLog(`Broadcast announcement: "${txt.slice(0,60)}${txt.length>60?'...':''}"`);
+  document.getElementById('admin-announce-txt').value = '';
+  showToast('📢 Announcement sent to all users!', 3000);
+}
+
+function adminResetDailyAll() {
+  if (!confirm('Reset daily question count for ALL users?')) return;
+  const users = getAllUsers();
+  Object.keys(users).forEach(phone => {
+    if (phone === ADMIN_PHONE) return;
+    const key = 'mathblast_v2_' + phone;
+    const d   = JSON.parse(localStorage.getItem(key) || '{}');
+    d.todayCount = 0; d.todayDate = '';
+    localStorage.setItem(key, JSON.stringify(d));
+  });
+  adminLog(`Reset daily limits for all ${Object.keys(users).length} users`);
+  showToast('🔄 All daily limits reset!', 2500);
+}
+
+function adminGlobalBonus() {
+  adminModalTarget = '__global__';
+  adminModalMode   = 'globalbonus';
+  document.getElementById('admin-modal-title').textContent = '🎁 Give Global Bonus';
+  document.getElementById('admin-modal-input').value = '';
+  document.getElementById('admin-modal-input').placeholder = 'Bonus amount for ALL users...';
+  document.getElementById('admin-modal').style.display = 'flex';
+}
+
+// Override modalConfirm for global bonus
+const _origModalConfirm = adminModalConfirm;
+function adminModalConfirm() {
+  if (adminModalMode === 'globalbonus') {
+    const val = document.getElementById('admin-modal-input').value.trim();
+    const amt = parseFloat(val);
+    if (isNaN(amt) || amt <= 0) { showToast('⚠️ Invalid amount!'); return; }
+    const users = getAllUsers();
+    let count = 0;
+    Object.keys(users).forEach(phone => {
+      if (phone === ADMIN_PHONE) return;
+      const key = 'mathblast_v2_' + phone;
+      const d   = JSON.parse(localStorage.getItem(key) || '{}');
+      d.balance = (d.balance || 0) + amt;
+      localStorage.setItem(key, JSON.stringify(d));
+      count++;
+    });
+    adminLog(`Global bonus ₹${amt.toFixed(2)} given to ${count} users`);
+    showToast(`🎁 ₹${amt.toFixed(2)} given to ${count} users!`, 3000);
+    adminModalClose();
+    return;
+  }
+  _origModalConfirm();
+}
+
+// ── CHECK ANNOUNCEMENT on home ──
+function checkAnnouncement() {
+  const ann = JSON.parse(localStorage.getItem('mb_announcement') || 'null');
+  if (!ann) return;
+  const seen = localStorage.getItem('mb_ann_seen');
+  if (seen === ann.time) return;
+  const banner = document.getElementById('admin-notice-banner');
+  if (banner) {
+    document.getElementById('admin-notice-text').textContent = '📢 ' + ann.text;
+    banner.classList.add('show');
+    localStorage.setItem('mb_ann_seen', ann.time);
+  }
+}
+
+// ── OVERRIDE updateHomeUI to check announcements ──
+const _origUpdateHomeUI = updateHomeUI;
+function updateHomeUI() {
+  _origUpdateHomeUI();
+  checkAnnouncement();
+}
+
+// ── INIT ──
+// showScreen will be called by DOMContentLoaded above
+</script>
+</body>
+</html>
